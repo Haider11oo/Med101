@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تيم الكوزات دفعة 101 | كلية الطب - جامعة بغداد</title>
+
+    <!-- Google Fonts: Amiri, IBM Plex Sans Arabic, Lora, Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Lora:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            DEFAULT: '#0f1f3d',
+                            light: '#162d59',
+                            dark: '#091428'
+                        },
+                        gold: {
+                            DEFAULT: '#b8893a',
+                            light: '#d4a853',
+                            dark: '#966d27'
+                        }
+                    },
+                    fontFamily: {
+                        amiri: ['Amiri', 'serif'],
+                        ibm: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+                        lora: ['Lora', 'serif'],
+                        jakarta: ['"Plus Jakarta Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background-color: #f8f9fb;
+            color: #1e293b;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+        .font-amiri { font-family: 'Amiri', serif; }
+        .font-lora { font-family: 'Lora', serif; line-height: 1.65; }
+        .font-en { font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.6; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Print / A4 PDF Styling */
+        .pdf-question-card {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+        .pdf-thanks-card {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+        .writing-line {
+            border-bottom: 1.5px dashed #cbd5e1;
+            height: 28px;
+            width: 100%;
+        }
+
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body {
+                background: #ffffff !important;
+            }
+            body > *:not(#modal-pdf-preview) {
+                display: none !important;
+            }
+            #modal-pdf-preview {
+                position: static !important;
+                display: block !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+            }
+            #pdf-modal-toolbar {
+                display: none !important;
+            }
+            #pdf-scroll-wrapper {
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+            #pdf-print-area {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 14mm;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Initial Loading / Error Screen -->
+    <div id="loading-screen" class="fixed inset-0 bg-navy z-[90] flex flex-col items-center justify-center text-white p-6 text-center transition-opacity duration-300">
+        <div id="loading-spinner" class="w-12 h-12 border-4 border-gold-light border-t-transparent rounded-full animate-spin mb-4"></div>
+        <h2 class="font-amiri text-2xl sm:text-3xl font-bold tracking-wide">تيم الكوزات — دفعة 101</h2>
+        <p id="loading-status-text" class="text-sm text-slate-300 mt-1.5">جاري الاتصال بقاعدة البيانات...</p>
+        <div id="loading-error-box" class="hidden mt-5 bg-white/10 border border-red-400/50 rounded-2xl p-4 max-w-md w-full">
+            <p id="loading-error-msg" class="text-sm text-red-200 font-semibold mb-3">تعذر الاتصال بقاعدة البيانات. تأكد من اتصالك بالإنترنت أو من صلاحيات قاعدة البيانات.</p>
+            <button id="btn-retry-init" class="px-5 py-2.5 rounded-xl bg-gold hover:bg-gold-light text-navy-dark font-bold text-sm transition shadow">
+                <i class="fa-solid fa-rotate-right ml-1.5"></i> إعادة المحاولة
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== LOGIN GATE ==================== -->
+    <section id="gate-screen" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-navy-dark via-navy to-navy-light flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 border-t-4 border-gold">
+            <!-- Logos Row -->
+            <div class="flex items-center justify-center gap-5 mb-5">
+                <div id="gate-uob-logo" class="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-200 p-1.5 flex items-center justify-center overflow-hidden shadow-sm"></div>
+                <div class="h-10 w-px bg-slate-200"></div>
+                <div id="gate-com-logo" class="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-200 p-1.5 flex items-center justify-center overflow-hidden shadow-sm"></div>
+            </div>
+
+            <div class="text-center mb-6">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-amber-50 text-gold-dark text-xs font-bold border border-amber-200 mb-2">كلية الطب — جامعة بغداد</span>
+                <h1 class="font-amiri text-3xl font-bold text-navy leading-snug">تيم الكوزات — دفعة 101</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">المنصة التعاونية لجمع وتنسيق كوزات الدفعة</p>
+            </div>
+
+            <form id="gate-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">الاسم الكامل للطالب</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-user-doctor"></i>
+                        </span>
+                        <input type="text" id="gate-name" required placeholder="مثال: علي حسين محمد"
+                            class="w-full pr-10 pl-4 py-3 rounded-xl border border-slate-300 focus:border-navy focus:ring-2 focus:ring-navy/20 outline-none transition text-sm font-semibold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">رمز الدخول</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-key"></i>
+                        </span>
+                        <input type="password" id="gate-code" required placeholder="أدخل رمز التيم أو رمز الأدمنية"
+                            class="w-full pr-10 pl-4 py-3 rounded-xl border border-slate-300 focus:border-navy focus:ring-2 focus:ring-navy/20 outline-none transition text-sm">
+                    </div>
+                </div>
+
+                <div id="gate-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="gate-error-text">رمز الدخول غير صحيح.</span>
+                </div>
+
+                <button type="submit"
+                    class="w-full py-3.5 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-sm shadow-lg shadow-navy/20 transition flex items-center justify-center gap-2">
+                    <span>دخول إلى المنصة</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ==================== MAIN APP SHELL ==================== -->
+    <div id="app-shell" class="hidden flex-1 flex flex-col">
+
+        <!-- Header -->
+        <header class="bg-navy text-white shadow-lg sticky top-0 z-40 border-b-2 border-gold">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+                <!-- Brand -->
+                <div id="nav-brand-home" class="flex items-center gap-3 cursor-pointer">
+                    <div class="flex items-center gap-1.5">
+                        <div id="nav-uob-logo" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/95 p-1 flex items-center justify-center shadow overflow-hidden"></div>
+                        <div id="nav-com-logo" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/95 p-1 flex items-center justify-center shadow overflow-hidden"></div>
+                    </div>
+                    <div>
+                        <h1 class="font-amiri text-base sm:text-xl font-bold leading-tight text-white">كلية الطب — جامعة بغداد</h1>
+                        <p class="text-[11px] sm:text-xs font-medium text-gold-light">تيم الكوزات — دفعة 101</p>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <div class="flex items-center gap-2 bg-navy-light/90 border border-white/15 px-3 py-1.5 rounded-xl">
+                        <i class="fa-solid fa-user-circle text-gold-light"></i>
+                        <span id="nav-user-name" class="text-xs sm:text-sm font-bold max-w-[120px] sm:max-w-[170px] truncate"></span>
+                        <span id="nav-role-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full"></span>
+                    </div>
+
+                    <button id="btn-manual-refresh" title="تحديث البيانات"
+                        class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition flex items-center gap-1.5 border border-white/15">
+                        <i id="refresh-icon" class="fa-solid fa-arrows-rotate"></i>
+                        <span class="hidden sm:inline">تحديث</span>
+                    </button>
+
+                    <button id="btn-admin-settings" class="hidden px-3 py-2 rounded-xl bg-gold hover:bg-gold-light text-navy-dark font-bold text-xs transition flex items-center gap-1.5 shadow">
+                        <i class="fa-solid fa-gear"></i>
+                        <span class="hidden sm:inline">إعدادات الأدمن</span>
+                    </button>
+
+                    <button id="btn-logout" title="تسجيل الخروج"
+                        class="px-3 py-2 rounded-xl bg-white/10 hover:bg-red-600/90 text-white text-xs font-bold transition flex items-center gap-1.5 border border-white/15">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span class="hidden md:inline">خروج</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+            <!-- Breadcrumb -->
+            <nav id="breadcrumb" class="hidden flex items-center flex-wrap gap-2 text-xs sm:text-sm font-semibold text-slate-500 mb-6 bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm"></nav>
+
+            <!-- VIEW 1: HOME (3 SECTIONS) -->
+            <section id="view-home" class="space-y-6">
+                <div class="bg-gradient-to-l from-navy to-navy-light rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border-b-4 border-gold">
+                    <div class="relative z-10">
+                        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-gold-light text-xs font-semibold mb-3">بنك الأسئلة التعاوني</span>
+                        <h2 class="font-amiri text-2xl sm:text-4xl font-bold mb-2 leading-snug">أهلاً بك في منصة تيم الكوزات — دفعة 101</h2>
+                        <p class="text-slate-200 text-sm sm:text-base max-w-2xl">اختر القسم المطلوب للبدء في إنشاء الكوزات، مشاركة الأسئلة والأجوبة مع زملائك، وتصدير ملفات PDF منسقة وجاهزة للطباعة.</p>
+                    </div>
+                    <i class="fa-solid fa-stethoscope absolute -left-6 -bottom-6 text-9xl text-white/5 pointer-events-none"></i>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Section 1: Quizzes (Active) -->
+                    <div id="card-section-quizzes" class="group bg-white rounded-3xl p-6 border-2 border-navy/10 hover:border-gold shadow-md hover:shadow-xl transition-all cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-14 h-14 rounded-2xl bg-navy text-gold-light flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition">
+                                    <i class="fa-solid fa-clipboard-question"></i>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    متاح الآن
+                                </span>
+                            </div>
+                            <h3 class="text-xl font-extrabold text-navy mb-2">قسم الكوزات</h3>
+                            <p class="text-sm text-slate-500 leading-relaxed mb-4">جمع وتنسيق كوزات المواد الستة (EL, HSF, MBM, HDTD, ECPD, MP) مع تصدير فوري لملفات PDF.</p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-600">
+                                إجمالي الكوزات: <span id="home-total-quizzes" class="text-navy text-sm font-extrabold">0</span>
+                            </span>
+                            <span class="text-navy font-bold text-sm flex items-center gap-1.5 group-hover:-translate-x-1 transition">
+                                دخول القسم <i class="fa-solid fa-arrow-left"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Midterm (Locked) -->
+                    <div class="locked-section-card bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between cursor-not-allowed opacity-85 hover:opacity-95 transition">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-14 h-14 rounded-2xl bg-slate-200 text-slate-500 flex items-center justify-center text-2xl">
+                                    <i class="fa-solid fa-file-signature"></i>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-lock text-[11px]"></i>
+                                    قريباً نفتح هذا القسم
+                                </span>
+                            </div>
+                            <h3 class="text-xl font-extrabold text-slate-600 mb-2">قسم المد</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed mb-4">قسم مخصص لجمع وتوثيق أسئلة امتحانات منتصف الفصل (Midterm) لجميع المواد.</p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-200/70 flex items-center justify-between text-slate-400 text-xs font-bold">
+                            <span><i class="fa-solid fa-clock ml-1"></i> قيد التجهيز</span>
+                            <span>مغلق حالياً</span>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Final (Locked) -->
+                    <div class="locked-section-card bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between cursor-not-allowed opacity-85 hover:opacity-95 transition">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-14 h-14 rounded-2xl bg-slate-200 text-slate-500 flex items-center justify-center text-2xl">
+                                    <i class="fa-solid fa-graduation-cap"></i>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-lock text-[11px]"></i>
+                                    قريباً نفتح هذا القسم
+                                </span>
+                            </div>
+                            <h3 class="text-xl font-extrabold text-slate-600 mb-2">قسم الفاينل</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed mb-4">قسم مخصص لجمع وتوثيق أسئلة الامتحانات النهائية (Final) للدفعة.</p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-200/70 flex items-center justify-between text-slate-400 text-xs font-bold">
+                            <span><i class="fa-solid fa-clock ml-1"></i> قيد التجهيز</span>
+                            <span>مغلق حالياً</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: SUBJECTS GRID (6 SUBJECTS) -->
+            <section id="view-subjects" class="hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-amiri text-2xl sm:text-3xl font-bold text-navy">قسم الكوزات — المواد الدراسية</h2>
+                        <p class="text-sm text-slate-500 mt-0.5">اختر المادة لعرض الكوزات أو إنشاء كوز جديد</p>
+                    </div>
+                    <button id="btn-back-home" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-2 shadow-sm transition">
+                        <i class="fa-solid fa-arrow-right"></i> الرئيسية
+                    </button>
+                </div>
+
+                <div id="subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </section>
+
+            <!-- VIEW 3: QUIZZES LIST -->
+            <section id="view-quizzes" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div id="selected-subject-badge" class="w-16 h-16 rounded-2xl bg-navy text-gold-light font-en font-extrabold text-xl flex items-center justify-center shadow-md shrink-0"></div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-navy">كوزات مادة <span id="selected-subject-title" class="font-en"></span></h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">يمكن لأي طالب بالتيم إنشاء كوز جديد أو المشاركة بالأسئلة في الكوزات الموجودة</p>
+                        </div>
+                    </div>
+                    <button id="btn-open-create-quiz" class="px-5 py-3 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>إنشاء كوز جديد</span>
+                    </button>
+                </div>
+
+                <div id="quizzes-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </section>
+
+            <!-- VIEW 4: QUIZ DETAIL & QUESTIONS -->
+            <section id="view-quiz-detail" class="hidden space-y-6">
+                <!-- Quiz Header & Export Buttons -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-md border-r-4 border-r-gold">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                        <div>
+                            <div class="flex items-center flex-wrap gap-2 mb-2">
+                                <span id="detail-subject-code" class="font-en px-3 py-1 rounded-lg bg-navy text-gold-light text-xs font-extrabold tracking-wider"></span>
+                                <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
+                                    <i class="fa-solid fa-list-ol ml-1 text-navy"></i>
+                                    <span id="detail-q-count">0</span> سؤال
+                                </span>
+                                <span class="px-3 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200">
+                                    <i class="fa-solid fa-users ml-1"></i>
+                                    <span id="detail-contrib-count">0</span> مشارك
+                                </span>
+                            </div>
+                            <h2 id="detail-quiz-name" class="text-xl sm:text-2xl font-extrabold text-navy"></h2>
+                            <p class="text-sm text-slate-600 font-semibold mt-1">
+                                <i class="fa-solid fa-book-open text-gold ml-1.5"></i>
+                                المحاضرة: <span id="detail-lecture-name" class="text-slate-800"></span>
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button id="btn-export-solved" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow transition flex items-center gap-2">
+                                <i class="fa-solid fa-file-pdf"></i>
+                                <span>تصدير ملف محلول (PDF)</span>
+                            </button>
+                            <button id="btn-export-unsolved" class="px-4 py-2.5 rounded-xl bg-white hover:bg-amber-50 text-navy border-2 border-gold font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-2">
+                                <i class="fa-regular fa-file-pdf text-gold-dark"></i>
+                                <span>تصدير ملف بدون حل (PDF)</span>
+                            </button>
+                            <button id="btn-toggle-add-q" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-xs sm:text-sm shadow transition flex items-center gap-2">
+                                <i class="fa-solid fa-plus-circle text-gold-light"></i>
+                                <span>إضافة سؤال</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inline Toggleable Add Question Card -->
+                <div id="add-question-card" class="hidden bg-white rounded-3xl p-5 sm:p-6 border-2 border-navy/15 shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-extrabold text-navy flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square text-gold"></i>
+                            إضافة سؤال جديد للكوز
+                        </h3>
+                        <button type="button" id="btn-close-add-q" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+                    </div>
+
+                    <div class="mb-4 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 flex items-center gap-2">
+                        <i class="fa-solid fa-user-check text-gold-dark"></i>
+                        <span>سيتم تسجيل السؤال باسمك: <span id="add-q-author-name" class="underline"></span></span>
+                    </div>
+
+                    <!-- Type Toggle -->
+                    <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-xl mb-5 max-w-xs">
+                        <button type="button" id="tab-add-mcq" class="py-2 rounded-lg font-en font-bold text-sm transition bg-navy text-white shadow">MCQ</button>
+                        <button type="button" id="tab-add-essay" class="py-2 rounded-lg font-en font-bold text-sm transition text-slate-600 hover:text-navy">Essay</button>
+                    </div>
+
+                    <form id="form-add-question" class="space-y-4">
+                        <input type="hidden" id="add-q-type" value="mcq">
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">نص السؤال (Question Text) <span class="text-red-500">*</span></label>
+                            <textarea id="add-q-text" dir="ltr" rows="3" required placeholder="Type the medical question in English..."
+                                class="font-lora w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-navy focus:ring-2 focus:ring-navy/20 outline-none text-sm"></textarea>
+                        </div>
+
+                        <!-- Optional Question Image (Anatomy Spot / Diagram) -->
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <label class="text-xs sm:text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                                    <i class="fa-regular fa-image text-gold-dark"></i>
+                                    <span>إرفاق صورة للسؤال (اختياري - مثل صور العظام والـ Spot)</span>
+                                </label>
+                                <label class="cursor-pointer px-3.5 py-1.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-upload"></i>
+                                    <span>اختيار صورة</span>
+                                    <input type="file" id="add-q-image" accept="image/*" class="hidden">
+                                </label>
+                            </div>
+                            <div id="add-q-image-preview-box" class="hidden pt-2 border-t border-slate-200/80 flex flex-col sm:flex-row items-center gap-3">
+                                <img id="add-q-image-preview" src="" alt="معاينة صورة السؤال" class="h-28 max-w-full rounded-xl border border-slate-300 object-contain bg-white p-1 shadow-sm">
+                                <button type="button" id="btn-remove-add-q-image" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span>إزالة الصورة</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- MCQ Fields -->
+                        <div id="add-fields-mcq" class="space-y-3">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <label class="text-sm font-bold text-slate-700">الخيارات وتحديد الإجابة الصحيحة <span class="text-red-500">*</span></label>
+                                <button type="button" id="btn-toggle-opt-e" class="text-xs font-bold text-navy hover:text-gold-dark flex items-center gap-1 bg-slate-100 px-3 py-1.5 rounded-lg transition">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>إضافة خيار خامس (E)</span>
+                                </button>
+                            </div>
+
+                            <div class="space-y-2.5" dir="ltr">
+                                <div class="flex items-center gap-2.5">
+                                    <input type="radio" name="add_correct_opt" value="A" id="add-radio-A" checked class="w-4 h-4 accent-emerald-600 cursor-pointer shrink-0">
+                                    <label for="add-radio-A" class="font-en font-bold text-sm w-6 text-navy cursor-pointer">A.</label>
+                                    <input type="text" id="add-opt-A" placeholder="Option A" class="font-en flex-1 px-3.5 py-2 rounded-xl border border-slate-300 focus:border-navy outline-none text-sm">
+                                </div>
+                                <div class="flex items-center gap-2.5">
+                                    <input type="radio" name="add_correct_opt" value="B" id="add-radio-B" class="w-4 h-4 accent-emerald-600 cursor-pointer shrink-0">
+                                    <label for="add-radio-B" class="font-en font-bold text-sm w-6 text-navy cursor-pointer">B.</label>
+                                    <input type="text" id="add-opt-B" placeholder="Option B" class="font-en flex-1 px-3.5 py-2 rounded-xl border border-slate-300 focus:border-navy outline-none text-sm">
+                                </div>
+                                <div class="flex items-center gap-2.5">
+                                    <input type="radio" name="add_correct_opt" value="C" id="add-radio-C" class="w-4 h-4 accent-emerald-600 cursor-pointer shrink-0">
+                                    <label for="add-radio-C" class="font-en font-bold text-sm w-6 text-navy cursor-pointer">C.</label>
+                                    <input type="text" id="add-opt-C" placeholder="Option C" class="font-en flex-1 px-3.5 py-2 rounded-xl border border-slate-300 focus:border-navy outline-none text-sm">
+                                </div>
+                                <div class="flex items-center gap-2.5">
+                                    <input type="radio" name="add_correct_opt" value="D" id="add-radio-D" class="w-4 h-4 accent-emerald-600 cursor-pointer shrink-0">
+                                    <label for="add-radio-D" class="font-en font-bold text-sm w-6 text-navy cursor-pointer">D.</label>
+                                    <input type="text" id="add-opt-D" placeholder="Option D" class="font-en flex-1 px-3.5 py-2 rounded-xl border border-slate-300 focus:border-navy outline-none text-sm">
+                                </div>
+                                <div id="add-row-opt-E" class="hidden flex items-center gap-2.5">
+                                    <input type="radio" name="add_correct_opt" value="E" id="add-radio-E" class="w-4 h-4 accent-emerald-600 cursor-pointer shrink-0">
+                                    <label for="add-radio-E" class="font-en font-bold text-sm w-6 text-navy cursor-pointer">E.</label>
+                                    <input type="text" id="add-opt-E" placeholder="Option E (Optional)" class="font-en flex-1 px-3.5 py-2 rounded-xl border border-slate-300 focus:border-navy outline-none text-sm">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Essay Fields -->
+                        <div id="add-fields-essay" class="hidden space-y-2">
+                            <label class="block text-sm font-bold text-slate-700">الجواب النموذجي (Model Answer) <span class="text-red-500">*</span></label>
+                            <textarea id="add-essay-answer" dir="ltr" rows="4" placeholder="Type the model answer in English..."
+                                class="font-en w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-navy focus:ring-2 focus:ring-navy/20 outline-none text-sm"></textarea>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                            <button type="button" id="btn-cancel-add-q" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">إلغاء</button>
+                            <button type="submit" id="btn-submit-add-q" class="px-6 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-sm shadow">حفظ السؤال</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Questions List -->
+                <div id="questions-container" class="space-y-4"></div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
+            <p class="font-semibold">كلية الطب — جامعة بغداد | <span class="text-navy font-bold">تيم الكوزات دفعة 101</span></p>
+        </footer>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Modal: Create Quiz -->
+    <div id="modal-create-quiz" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-t-4 border-navy">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-extrabold text-navy">إنشاء كوز جديد</h3>
+                <button class="close-modal text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="form-create-quiz" class="space-y-4">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-500">المادة الدراسية:</span>
+                    <span id="modal-quiz-subject" class="font-en font-extrabold text-navy text-sm px-2.5 py-0.5 rounded bg-white border border-slate-200"></span>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">اسم الكوز (Quiz Name) <span class="text-red-500">*</span></label>
+                    <input type="text" id="input-quiz-name" required placeholder="مثال: Quiz 1 - Anatomy"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-navy focus:ring-2 focus:ring-navy/20 outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">اسم المحاضرة (Lecture Name) <span class="text-red-500">*</span></label>
+                    <input type="text" id="input-lecture-name" required placeholder="مثال: Lecture 3 - Upper Limb"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-navy focus:ring-2 focus:ring-navy/20 outline-none text-sm">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" class="close-modal px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">إلغاء</button>
+                    <button type="submit" id="btn-save-quiz" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-sm shadow">إنشاء الكوز</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Question (Admin Only) -->
+    <div id="modal-edit-question" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border-t-4 border-gold my-8 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-extrabold text-navy">تعديل السؤال (صلاحية الأدمن)</h3>
+                <button class="close-modal text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="form-edit-question" class="space-y-4">
+                <input type="hidden" id="edit-q-id">
+                <input type="hidden" id="edit-q-type">
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">نص السؤال</label>
+                    <textarea id="edit-q-text" dir="ltr" rows="3" required
+                        class="font-lora w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-navy outline-none text-sm"></textarea>
+                </div>
+
+                <!-- Optional Image Edit -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <label class="text-xs sm:text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                            <i class="fa-regular fa-image text-gold-dark"></i>
+                            <span>صورة السؤال (اختياري)</span>
+                        </label>
+                        <label class="cursor-pointer px-3.5 py-1.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-upload"></i>
+                            <span>تغيير / إضافة صورة</span>
+                            <input type="file" id="edit-q-image" accept="image/*" class="hidden">
+                        </label>
+                    </div>
+                    <div id="edit-q-image-preview-box" class="hidden pt-2 border-t border-slate-200/80 flex flex-col sm:flex-row items-center gap-3">
+                        <img id="edit-q-image-preview" src="" alt="معاينة صورة السؤال" class="h-28 max-w-full rounded-xl border border-slate-300 object-contain bg-white p-1 shadow-sm">
+                        <button type="button" id="btn-remove-edit-q-image" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>إزالة الصورة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="edit-fields-mcq" class="space-y-2.5" dir="ltr">
+                    <div class="flex items-center gap-2.5">
+                        <input type="radio" name="edit_correct_opt" value="A" id="edit-radio-A" class="w-4 h-4 accent-emerald-600">
+                        <label for="edit-radio-A" class="font-en font-bold text-sm w-6 text-navy">A.</label>
+                        <input type="text" id="edit-opt-A" class="font-en flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <input type="radio" name="edit_correct_opt" value="B" id="edit-radio-B" class="w-4 h-4 accent-emerald-600">
+                        <label for="edit-radio-B" class="font-en font-bold text-sm w-6 text-navy">B.</label>
+                        <input type="text" id="edit-opt-B" class="font-en flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <input type="radio" name="edit_correct_opt" value="C" id="edit-radio-C" class="w-4 h-4 accent-emerald-600">
+                        <label for="edit-radio-C" class="font-en font-bold text-sm w-6 text-navy">C.</label>
+                        <input type="text" id="edit-opt-C" class="font-en flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <input type="radio" name="edit_correct_opt" value="D" id="edit-radio-D" class="w-4 h-4 accent-emerald-600">
+                        <label for="edit-radio-D" class="font-en font-bold text-sm w-6 text-navy">D.</label>
+                        <input type="text" id="edit-opt-D" class="font-en flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <input type="radio" name="edit_correct_opt" value="E" id="edit-radio-E" class="w-4 h-4 accent-emerald-600">
+                        <label for="edit-radio-E" class="font-en font-bold text-sm w-6 text-navy">E.</label>
+                        <input type="text" id="edit-opt-E" placeholder="Option E (Optional)" class="font-en flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </div>
+
+                <div id="edit-fields-essay" class="hidden space-y-2">
+                    <label class="block text-sm font-bold text-slate-700">الجواب النموذجي</label>
+                    <textarea id="edit-essay-answer" dir="ltr" rows="4"
+                        class="font-en w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-navy outline-none text-sm"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" class="close-modal px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">إلغاء</button>
+                    <button type="submit" id="btn-save-edit-q" class="px-6 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white font-bold text-sm shadow">حفظ التعديلات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Admin Settings -->
+    <div id="modal-admin-settings" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-t-4 border-gold my-8">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-extrabold text-navy flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-gold-dark"></i>
+                    إعدادات الأدمن والشعارات
+                </h3>
+                <button class="close-modal text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- University of Baghdad Logo -->
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="preview-uob-logo" class="w-14 h-14 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center overflow-hidden shrink-0"></div>
+                        <div>
+                            <h4 class="text-sm font-bold text-navy">شعار جامعة بغداد</h4>
+                            <p class="text-xs text-slate-500">يظهر بالواجهة وملفات الـ PDF</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <label class="cursor-pointer px-3 py-2 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold shadow transition">
+                            رفع الشعار
+                            <input type="file" id="upload-uob-logo" accept="image/*" class="hidden">
+                        </label>
+                        <button type="button" id="btn-clear-uob-logo" title="حذف الشعار" class="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs transition">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- College of Medicine Logo -->
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="preview-com-logo" class="w-14 h-14 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center overflow-hidden shrink-0"></div>
+                        <div>
+                            <h4 class="text-sm font-bold text-navy">شعار كلية الطب</h4>
+                            <p class="text-xs text-slate-500">يظهر بالواجهة وملفات الـ PDF</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <label class="cursor-pointer px-3 py-2 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold shadow transition">
+                            رفع الشعار
+                            <input type="file" id="upload-com-logo" accept="image/*" class="hidden">
+                        </label>
+                        <button type="button" id="btn-clear-com-logo" title="حذف الشعار" class="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs transition">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Telegram Handle -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">معرف قناة التليكرام (اختياري)</label>
+                    <input type="text" id="input-telegram-handle" dir="ltr" placeholder="@med101_quizzes"
+                        class="font-en w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-navy outline-none text-sm">
+                    <p class="text-xs text-slate-400 mt-1">يُترك فارغاً إذا لم تُنشأ القناة بعد.</p>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" class="close-modal px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">إغلاق</button>
+                    <button type="button" id="btn-save-settings" class="px-5 py-2.5 rounded-xl bg-gold hover:bg-gold-light text-navy-dark font-bold text-sm shadow">حفظ الإعدادات</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Confirm Delete -->
+    <div id="modal-confirm" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-t-4 border-red-600 text-center">
+            <div class="w-14 h-14 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 id="confirm-title" class="text-lg font-extrabold text-slate-800 mb-1">تأكيد الحذف</h3>
+            <p id="confirm-message" class="text-sm text-slate-500 mb-6">هل أنت متأكد من الحذف؟ لا يمكن التراجع عن هذا الإجراء.</p>
+            <div class="flex items-center justify-center gap-3">
+                <button type="button" id="btn-confirm-cancel" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">إلغاء</button>
+                <button type="button" id="btn-confirm-ok" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow">نعم، احذف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Full-Size Image Lightbox -->
+    <div id="modal-image-lightbox" class="hidden fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <button type="button" class="close-modal fixed top-4 left-4 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xl transition z-10" title="إغلاق">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="max-w-5xl w-full max-h-[90vh] flex items-center justify-center">
+            <img id="lightbox-img" src="" alt="صورة السؤال بالحجم الكامل" class="max-w-full max-h-[88vh] object-contain rounded-2xl shadow-2xl border border-white/15 bg-white">
+        </div>
+    </div>
+
+    <!-- Modal: A4 PDF / Print Preview -->
+    <div id="modal-pdf-preview" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex flex-col">
+        <div id="pdf-modal-toolbar" class="bg-navy text-white px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 border-b border-gold shadow-lg shrink-0">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-file-pdf text-gold-light text-lg"></i>
+                <h3 id="pdf-modal-heading" class="font-bold text-sm sm:text-base">معاينة ملف الكوز (A4)</h3>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="btn-trigger-print" class="px-4 py-2 rounded-xl bg-gold hover:bg-gold-light text-navy-dark font-bold text-xs sm:text-sm shadow flex items-center gap-2 transition">
+                    <i class="fa-solid fa-print"></i>
+                    <span>طباعة / حفظ كـ PDF</span>
+                </button>
+                <button class="close-modal px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm transition">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+
+        <div id="pdf-scroll-wrapper" class="flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center bg-slate-800/60">
+            <div id="pdf-print-area" class="bg-white w-full max-w-[210mm] min-h-[297mm] shadow-2xl p-6 sm:p-10 text-slate-900 flex flex-col justify-between"></div>
+        </div>
+    </div>
+
+    <!-- ==================== PURE REST FETCH APP SCRIPT ==================== -->
+    <script>
+        // 1. Database Configuration (Pure REST API — No Firebase SDK)
+        const DB_URL = "https://med-ab76e-default-rtdb.firebaseio.com";
+        const TEAM_CODE = "101";
+        const ADMIN_CODE = "حيدر واحد طب بغداد";
+        const SESSION_KEY = "med101_session_v2";
+
+        const SUBJECTS = [
+            { code: "EL",   desc: "Electronic Learning", icon: "fa-laptop-medical" },
+            { code: "HSF",  desc: "Human Structure & Function", icon: "fa-heart-pulse" },
+            { code: "MBM",  desc: "Molecular Basis of Medicine", icon: "fa-dna" },
+            { code: "HDTD", desc: "Human Development & Tissue Differentiation", icon: "fa-microscope" },
+            { code: "ECPD", desc: "Early Clinical & Professional Development", icon: "fa-user-doctor" },
+            { code: "MP",   desc: "Medical Physics", icon: "fa-atom" }
+        ];
+
+        // Default Fallback SVGs when logos are not uploaded yet
+        const DEFAULT_UOB_SVG = `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none"><circle cx="32" cy="32" r="29" fill="#0f1f3d" stroke="#b8893a" stroke-width="3"/><path d="M22 44V26C22 20 26 16 32 16C38 16 42 20 42 26V44" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/><rect x="18" y="44" width="28" height="4" rx="2" fill="#d4a853"/></svg>`;
+        const DEFAULT_COM_SVG = `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none"><path d="M12 10H52V34C52 46 32 56 32 56C32 56 12 46 12 34V10Z" fill="#0f1f3d" stroke="#b8893a" stroke-width="3"/><path d="M32 18V44M24 26H40" stroke="#d4a853" stroke-width="4" stroke-linecap="round"/></svg>`;
+
+        // App State
+        let session = null; // { name, role, uid }
+        let appSettings = { uobLogo: "", comLogo: "", telegram: "" };
+        let allQuizzes = [];
+        let allQuestions = [];
+        let currentView = "home"; // home | subjects | quizzes | quiz-detail
+        let selectedSubject = null;
+        let selectedQuizId = null;
+        let pendingConfirmAction = null;
+        let addHasOptE = false;
+        let addQuestionImageData = "";
+        let editQuestionImageData = "";
+        let autoRefreshTimer = null;
+
+        // ==================== REST FETCH HELPER (8s TIMEOUT) ====================
+        async function dbFetch(path, options = {}) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 8000);
+            try {
+                const res = await fetch(`${DB_URL}${path}`, {
+                    ...options,
+                    signal: controller.signal,
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(options.headers || {})
+                    }
+                });
+                clearTimeout(timeoutId);
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                return await res.json();
+            } catch (err) {
+                clearTimeout(timeoutId);
+                if (err.name === "AbortError") {
+                    throw new Error("انتهت مهلة الاتصال بقاعدة البيانات (8 ثوانٍ).");
+                }
+                throw err;
+            }
+        }
+
+        function objectToArray(obj) {
+            if (!obj || typeof obj !== "object") return [];
+            return Object.entries(obj).map(([id, val]) => ({ id, ...(val || {}) }));
+        }
+
+        // ==================== UTILITIES ====================
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const colors = {
+                success: "bg-emerald-700 text-white border-emerald-400",
+                error: "bg-red-600 text-white border-red-300",
+                info: "bg-navy text-white border-gold-light"
+            };
+            const icons = {
+                success: "fa-circle-check",
+                error: "fa-circle-exclamation",
+                info: "fa-circle-info"
+            };
+            const el = document.createElement("div");
+            el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border-r-4 text-xs sm:text-sm font-bold transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove("translate-y-2", "opacity-0"));
+            setTimeout(() => {
+                el.classList.add("opacity-0", "translate-y-2");
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
+
+        function renderLogoHtml(base64, fallbackSvg, imgClass = "w-full h-full object-contain") {
+            if (base64 && base64.startsWith("data:image")) {
+                return `<img src="${base64}" alt="Logo" class="${imgClass}">`;
+            }
+            return fallbackSvg;
+        }
+
+        function updateAllLogosUI() {
+            const uobIds = ["gate-uob-logo", "nav-uob-logo", "preview-uob-logo"];
+            const comIds = ["gate-com-logo", "nav-com-logo", "preview-com-logo"];
+            uobIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = renderLogoHtml(appSettings.uobLogo, DEFAULT_UOB_SVG);
+            });
+            comIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = renderLogoHtml(appSettings.comLogo, DEFAULT_COM_SVG);
+            });
+        }
+
+        function compressImage(file, maxDim = 280) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement("canvas");
+                        let w = img.width, h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, w, h);
+                        let dataUrl = canvas.toDataURL("image/png");
+                        if (dataUrl.length > 180000) {
+                            dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+                        }
+                        resolve(dataUrl);
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function compressQuestionImage(file, maxWidth = 850, quality = 0.78) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement("canvas");
+                        let w = img.width, h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext("2d");
+                        ctx.fillStyle = "#ffffff";
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL("image/jpeg", quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function generateUid() {
+            if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
+            return "u_" + Date.now() + "_" + Math.random().toString(36).slice(2, 10);
+        }
+
+        // ==================== DATA SYNC ====================
+        async function fetchAllData(silent = false) {
+            const icon = document.getElementById("refresh-icon");
+            if (icon) icon.classList.add("fa-spin");
+            try {
+                const [settingsData, quizzesData, questionsData] = await Promise.all([
+                    dbFetch("/med101/settings.json"),
+                    dbFetch("/med101/quizzes.json"),
+                    dbFetch("/med101/questions.json")
+                ]);
+
+                if (settingsData && typeof settingsData === "object") {
+                    appSettings = {
+                        uobLogo: settingsData.uobLogo || "",
+                        comLogo: settingsData.comLogo || "",
+                        telegram: settingsData.telegram || ""
+                    };
+                }
+                allQuizzes = objectToArray(quizzesData).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                allQuestions = objectToArray(questionsData).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+                updateAllLogosUI();
+                renderCurrentView();
+                return true;
+            } catch (err) {
+                console.error("Fetch error:", err);
+                if (!silent) {
+                    showToast("تعذر تحديث البيانات من السيرفر.", "error");
+                }
+                return false;
+            } finally {
+                if (icon) icon.classList.remove("fa-spin");
+            }
+        }
+
+        function startAutoRefresh() {
+            if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+            autoRefreshTimer = setInterval(() => {
+                if (session && (currentView === "quizzes" || currentView === "quiz-detail")) {
+                    fetchAllData(true);
+                }
+            }, 15000);
+        }
+
+        // ==================== INITIALIZATION ====================
+        async function initApp() {
+            updateAllLogosUI();
+            const loadingScreen = document.getElementById("loading-screen");
+            const spinner = document.getElementById("loading-spinner");
+            const statusText = document.getElementById("loading-status-text");
+            const errorBox = document.getElementById("loading-error-box");
+
+            loadingScreen.classList.remove("hidden");
+            spinner.classList.remove("hidden");
+            errorBox.classList.add("hidden");
+            statusText.textContent = "جاري الاتصال بقاعدة البيانات...";
+
+            const ok = await fetchAllData(true);
+            if (!ok) {
+                spinner.classList.add("hidden");
+                statusText.textContent = "حدثت مشكلة في الاتصال";
+                errorBox.classList.remove("hidden");
+                return;
+            }
+
+            loadingScreen.classList.add("hidden");
+
+            try {
+                const saved = localStorage.getItem(SESSION_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.name && parsed.role && parsed.uid) {
+                        session = parsed;
+                        enterAppShell();
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            showGateScreen();
+        }
+
+        document.getElementById("btn-retry-init").addEventListener("click", initApp);
+
+        // ==================== LOGIN / SESSION ====================
+        function showGateScreen() {
+            document.getElementById("app-shell").classList.add("hidden");
+            document.getElementById("gate-screen").classList.remove("hidden");
+            document.getElementById("gate-error").classList.add("hidden");
+            document.getElementById("gate-code").value = "";
+        }
+
+        function enterAppShell() {
+            document.getElementById("gate-screen").classList.add("hidden");
+            document.getElementById("app-shell").classList.remove("hidden");
+            document.getElementById("nav-user-name").textContent = session.name;
+
+            const badge = document.getElementById("nav-role-badge");
+            const btnAdmin = document.getElementById("btn-admin-settings");
+            if (session.role === "admin") {
+                badge.textContent = "أدمن";
+                badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold text-navy-dark";
+                btnAdmin.classList.remove("hidden");
+            } else {
+                badge.textContent = "عضو تيم";
+                badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white";
+                btnAdmin.classList.add("hidden");
+            }
+
+            startAutoRefresh();
+            navigateTo("home");
+        }
+
+        document.getElementById("gate-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const name = document.getElementById("gate-name").value.trim();
+            const code = document.getElementById("gate-code").value.trim();
+            const errBox = document.getElementById("gate-error");
+            const errTxt = document.getElementById("gate-error-text");
+
+            if (!name) {
+                errTxt.textContent = "يرجى كتابة اسمك الكامل.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            let role = null;
+            if (code === ADMIN_CODE) role = "admin";
+            else if (code === TEAM_CODE) role = "student";
+            else {
+                errTxt.textContent = "رمز الدخول غير صحيح، تأكد من الرمز وحاول مرة أخرى.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            errBox.classList.add("hidden");
+            session = { name, role, uid: generateUid() };
+            try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+            showToast(role === "admin" ? `أهلاً بك يا أدمن ${name}!` : `أهلاً بك ${name} في تيم الكوزات!`, "success");
+            enterAppShell();
+        });
+
+        document.getElementById("btn-logout").addEventListener("click", () => {
+            session = null;
+            try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+            showGateScreen();
+        });
+
+        document.getElementById("btn-manual-refresh").addEventListener("click", async () => {
+            const ok = await fetchAllData(false);
+            if (ok) showToast("تم تحديث البيانات بنجاح.", "success");
+        });
+
+        // ==================== NAVIGATION ====================
+        function navigateTo(view, params = {}) {
+            currentView = view;
+            if (params.subject !== undefined) selectedSubject = params.subject;
+            if (params.quizId !== undefined) selectedQuizId = params.quizId;
+
+            ["view-home", "view-subjects", "view-quizzes", "view-quiz-detail"].forEach(id => {
+                document.getElementById(id).classList.add("hidden");
+            });
+            document.getElementById(`view-${view}`).classList.remove("hidden");
+
+            // Hide add-question form when switching views
+            document.getElementById("add-question-card").classList.add("hidden");
+
+            renderBreadcrumb();
+            renderCurrentView();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function renderBreadcrumb() {
+            const nav = document.getElementById("breadcrumb");
+            if (currentView === "home") {
+                nav.classList.add("hidden");
+                return;
+            }
+            nav.classList.remove("hidden");
+            let html = `<button class="hover:text-navy transition flex items-center gap-1" onclick="window._nav('home')"><i class="fa-solid fa-house"></i> الرئيسية</button>`;
+            if (["subjects", "quizzes", "quiz-detail"].includes(currentView)) {
+                html += `<i class="fa-solid fa-chevron-left text-[10px] text-slate-400"></i>`;
+                html += `<button class="hover:text-navy transition ${currentView === "subjects" ? "text-navy font-extrabold" : ""}" onclick="window._nav('subjects')">قسم الكوزات</button>`;
+            }
+            if (["quizzes", "quiz-detail"].includes(currentView) && selectedSubject) {
+                html += `<i class="fa-solid fa-chevron-left text-[10px] text-slate-400"></i>`;
+                html += `<button class="font-en hover:text-navy transition ${currentView === "quizzes" ? "text-navy font-extrabold" : ""}" onclick="window._nav('quizzes', '${selectedSubject}')">${selectedSubject}</button>`;
+            }
+            if (currentView === "quiz-detail" && selectedQuizId) {
+                const quiz = allQuizzes.find(q => q.id === selectedQuizId);
+                if (quiz) {
+                    html += `<i class="fa-solid fa-chevron-left text-[10px] text-slate-400"></i>`;
+                    html += `<span class="text-navy font-extrabold truncate max-w-[200px]">${escapeHtml(quiz.name)}</span>`;
+                }
+            }
+            nav.innerHTML = html;
+        }
+
+        window._nav = (view, subject = null) => navigateTo(view, subject ? { subject } : {});
+
+        function renderCurrentView() {
+            document.getElementById("home-total-quizzes").textContent = allQuizzes.length;
+            if (currentView === "subjects") renderSubjectsGrid();
+            if (currentView === "quizzes") renderQuizzesList();
+            if (currentView === "quiz-detail") renderQuizDetail();
+        }
+
+        document.getElementById("nav-brand-home").addEventListener("click", () => navigateTo("home"));
+        document.getElementById("card-section-quizzes").addEventListener("click", () => navigateTo("subjects"));
+        document.getElementById("btn-back-home").addEventListener("click", () => navigateTo("home"));
+        document.querySelectorAll(".locked-section-card").forEach(c => {
+            c.addEventListener("click", () => showToast("قريباً نفتح هذا القسم — حالياً العمل مستمر على قسم الكوزات.", "info"));
+        });
+
+        // ==================== SUBJECTS VIEW ====================
+        function renderSubjectsGrid() {
+            const grid = document.getElementById("subjects-grid");
+            grid.innerHTML = SUBJECTS.map(sub => {
+                const count = allQuizzes.filter(q => q.subject === sub.code).length;
+                return `
+                    <div onclick="window._openSubject('${sub.code}')"
+                        class="group bg-white rounded-2xl p-6 border border-slate-200 hover:border-gold shadow-sm hover:shadow-lg transition-all cursor-pointer flex flex-col justify-between">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-navy/5 group-hover:bg-navy text-navy group-hover:text-gold-light flex items-center justify-center text-xl transition">
+                                <i class="fa-solid ${sub.icon}"></i>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-slate-100 group-hover:bg-amber-50 text-slate-700 group-hover:text-amber-800 text-xs font-bold transition">
+                                ${count} كوز
+                            </span>
+                        </div>
+                        <div>
+                            <h3 class="font-en text-2xl font-extrabold text-navy tracking-wide">${sub.code}</h3>
+                            <p class="font-en text-xs text-slate-400 mt-1">${sub.desc}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-navy">
+                            <span>عرض الكوزات</span>
+                            <i class="fa-solid fa-arrow-left group-hover:-translate-x-1 transition"></i>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window._openSubject = (code) => navigateTo("quizzes", { subject: code });
+
+        // ==================== QUIZZES LIST VIEW ====================
+        function renderQuizzesList() {
+            if (!selectedSubject) return;
+            document.getElementById("selected-subject-badge").textContent = selectedSubject;
+            document.getElementById("selected-subject-title").textContent = selectedSubject;
+
+            const listEl = document.getElementById("quizzes-list");
+            const filtered = allQuizzes.filter(q => q.subject === selectedSubject);
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-dashed border-slate-300">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mx-auto mb-3">
+                            <i class="fa-regular fa-folder-open"></i>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-700 mb-1">لا توجد كوزات في مادة <span class="font-en">${selectedSubject}</span> بعد</h3>
+                        <p class="text-xs text-slate-500">اضغط على "إنشاء كوز جديد" للبدء!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const isAdmin = session && session.role === "admin";
+            listEl.innerHTML = filtered.map(quiz => {
+                const qList = allQuestions.filter(q => q.quizId === quiz.id);
+                const uniqueContribs = [...new Set(qList.map(q => (q.authorName || "").trim()).filter(Boolean))];
+                return `
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 hover:border-navy/40 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+                        <div class="cursor-pointer" onclick="window._openQuiz('${quiz.id}')">
+                            <h3 class="text-lg font-extrabold text-navy hover:text-gold-dark transition mb-1.5">${escapeHtml(quiz.name)}</h3>
+                            <p class="text-sm font-semibold text-slate-600 mb-3">
+                                <i class="fa-solid fa-book-open text-gold ml-1"></i>
+                                المحاضرة: ${escapeHtml(quiz.lectureName)}
+                            </p>
+                            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-navy">
+                                    <i class="fa-solid fa-list-ol ml-1"></i> ${qList.length} سؤال
+                                </span>
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
+                                    <i class="fa-solid fa-users ml-1"></i> ${uniqueContribs.length} مشارك
+                                </span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-50 text-slate-500">
+                                    بواسطة: ${escapeHtml(quiz.createdByName || "عضو تيم")}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <button onclick="window._openQuiz('${quiz.id}')" class="px-4 py-2 rounded-xl bg-navy/5 hover:bg-navy text-navy hover:text-white font-bold text-xs transition flex items-center gap-1.5">
+                                <span>فتح الكوز والمشاركة</span>
+                                <i class="fa-solid fa-arrow-left"></i>
+                            </button>
+                            ${isAdmin ? `
+                                <button onclick="window._deleteQuiz('${quiz.id}')" title="حذف الكوز" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white text-xs font-bold transition flex items-center gap-1">
+                                    <i class="fa-solid fa-trash-can"></i> حذف
+                                </button>
+                            ` : ""}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window._openQuiz = (id) => navigateTo("quiz-detail", { quizId: id });
+
+        document.getElementById("btn-open-create-quiz").addEventListener("click", () => {
+            document.getElementById("modal-quiz-subject").textContent = selectedSubject;
+            document.getElementById("input-quiz-name").value = "";
+            document.getElementById("input-lecture-name").value = "";
+            document.getElementById("modal-create-quiz").classList.remove("hidden");
+        });
+
+        document.getElementById("form-create-quiz").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const name = document.getElementById("input-quiz-name").value.trim();
+            const lectureName = document.getElementById("input-lecture-name").value.trim();
+            if (!name || !lectureName) return;
+
+            const btn = document.getElementById("btn-save-quiz");
+            btn.disabled = true;
+            btn.textContent = "جاري الحفظ...";
+
+            try {
+                const payload = {
+                    subject: selectedSubject,
+                    name,
+                    lectureName,
+                    createdByUid: session.uid,
+                    createdByName: session.name,
+                    createdAt: Date.now()
+                };
+                const res = await dbFetch("/med101/quizzes.json", {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+                const newId = res && res.name;
+                closeAllModals();
+                await fetchAllData(true);
+                showToast("تم إنشاء الكوز بنجاح!", "success");
+                if (newId) navigateTo("quiz-detail", { quizId: newId });
+            } catch (err) {
+                showToast("تعذر إنشاء الكوز، حاول مرة أخرى.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "إنشاء الكوز";
+            }
+        });
+
+        window._deleteQuiz = (quizId) => {
+            openConfirmModal(
+                "حذف الكوز بالكامل",
+                "سيتم حذف الكوز وجميع الأسئلة الموجودة بداخله نهائياً. هل أنت متأكد؟",
+                async () => {
+                    try {
+                        const qList = allQuestions.filter(q => q.quizId === quizId);
+                        await Promise.all(qList.map(q => dbFetch(`/med101/questions/${q.id}.json`, { method: "DELETE" })));
+                        await dbFetch(`/med101/quizzes/${quizId}.json`, { method: "DELETE" });
+                        await fetchAllData(true);
+                        showToast("تم حذف الكوز بنجاح.", "success");
+                    } catch (err) {
+                        showToast("حدث خطأ أثناء حذف الكوز.", "error");
+                    }
+                }
+            );
+        };
+
+        // ==================== QUIZ DETAIL & QUESTIONS ====================
+        function renderQuizDetail() {
+            const quiz = allQuizzes.find(q => q.id === selectedQuizId);
+            if (!quiz) {
+                if (selectedSubject) navigateTo("quizzes", { subject: selectedSubject });
+                else navigateTo("subjects");
+                return;
+            }
+
+            const qList = allQuestions.filter(q => q.quizId === quiz.id);
+            const uniqueContribs = [...new Set(qList.map(q => (q.authorName || "").trim()).filter(Boolean))];
+
+            document.getElementById("detail-subject-code").textContent = quiz.subject;
+            document.getElementById("detail-quiz-name").textContent = quiz.name;
+            document.getElementById("detail-lecture-name").textContent = quiz.lectureName;
+            document.getElementById("detail-q-count").textContent = qList.length;
+            document.getElementById("detail-contrib-count").textContent = uniqueContribs.length;
+
+            const container = document.getElementById("questions-container");
+            if (qList.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-10 text-center border border-dashed border-slate-300">
+                        <div class="w-16 h-16 rounded-2xl bg-amber-50 text-gold-dark flex items-center justify-center text-2xl mx-auto mb-3">
+                            <i class="fa-solid fa-pen-nib"></i>
+                        </div>
+                        <h3 class="text-base font-extrabold text-navy mb-1">لا توجد أسئلة في هذا الكوز بعد</h3>
+                        <p class="text-xs text-slate-500">اضغط على زر "إضافة سؤال" بالأعلى للبدء في جمع الأسئلة.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const isAdmin = session && session.role === "admin";
+            const letters = ["A", "B", "C", "D", "E"];
+
+            container.innerHTML = qList.map((q, idx) => {
+                const isOwner = session && (q.authorUid === session.uid || (q.authorName || "").trim() === session.name.trim());
+                const canDelete = isAdmin || isOwner;
+
+                let bodyHtml = "";
+                if (q.type === "mcq") {
+                    const opts = Array.isArray(q.options) ? q.options : [];
+                    bodyHtml = `
+                        <div class="space-y-2 mt-3" dir="ltr">
+                            ${opts.map((optText, i) => {
+                                const letter = letters[i];
+                                const isCorrect = q.correctAnswer === letter;
+                                return `
+                                    <div class="font-en flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-sm ${
+                                        isCorrect
+                                            ? "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold"
+                                            : "bg-slate-50/70 border-slate-200 text-slate-700"
+                                    }">
+                                        <div class="flex items-start gap-2.5">
+                                            <span class="font-bold ${isCorrect ? "text-emerald-700" : "text-navy"}">${letter}.</span>
+                                            <span>${escapeHtml(optText)}</span>
+                                        </div>
+                                        ${isCorrect ? '<span class="text-emerald-600 text-base font-extrabold shrink-0">✓</span>' : ""}
+                                    </div>
+                                `;
+                            }).join("")}
+                        </div>
+                    `;
+                } else {
+                    bodyHtml = `
+                        <div class="mt-3 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 text-left" dir="ltr">
+                            <div class="font-en text-xs font-extrabold text-emerald-800 uppercase tracking-wider mb-1">Model Answer:</div>
+                            <p class="font-en text-sm text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(q.modelAnswer)}</p>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 flex-wrap mb-3 pb-2.5 border-b border-slate-100">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-en px-2.5 py-1 rounded-lg bg-navy text-white text-xs font-extrabold">Q${idx + 1}</span>
+                                <span class="font-en px-2.5 py-1 rounded-lg text-xs font-bold ${q.type === "mcq" ? "bg-blue-50 text-blue-700" : "bg-purple-50 text-purple-700"}">
+                                    ${q.type === "mcq" ? "MCQ" : "Essay"}
+                                </span>
+                                <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                                    <i class="fa-solid fa-user-pen text-gold-dark ml-1"></i>
+                                    بواسطة: <strong class="text-slate-700">${escapeHtml(q.authorName)}</strong>
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                ${isAdmin ? `
+                                    <button onclick="window._openEditQuestion('${q.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 text-xs font-bold transition flex items-center gap-1">
+                                        <i class="fa-solid fa-pen"></i> تعديل
+                                    </button>
+                                ` : ""}
+                                ${canDelete ? `
+                                    <button onclick="window._deleteQuestion('${q.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white text-xs font-bold transition flex items-center gap-1">
+                                        <i class="fa-solid fa-trash-can"></i> حذف
+                                    </button>
+                                ` : ""}
+                            </div>
+                        </div>
+
+                        <p class="font-lora text-[15px] sm:text-base font-semibold text-slate-900 whitespace-pre-line leading-relaxed text-left" dir="ltr">${escapeHtml(q.text)}</p>
+                        ${q.image ? `
+                            <div class="mt-3 flex justify-center">
+                                <div onclick="window._openLightbox('${q.id}')" title="اضغط لتكبير الصورة"
+                                    class="group relative cursor-zoom-in rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 p-1.5 shadow-sm hover:border-gold transition">
+                                    <img src="${q.image}" alt="صورة السؤال" class="max-h-80 w-auto max-w-full object-contain rounded-xl">
+                                    <span class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-navy/80 text-white text-[11px] font-bold opacity-90 group-hover:opacity-100 flex items-center gap-1">
+                                        <i class="fa-solid fa-magnifying-glass-plus text-gold-light"></i> تكبير
+                                    </span>
+                                </div>
+                            </div>
+                        ` : ""}
+                        ${bodyHtml}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window._openLightbox = (qId) => {
+            const q = allQuestions.find(item => item.id === qId);
+            if (!q || !q.image) return;
+            document.getElementById("lightbox-img").src = q.image;
+            document.getElementById("modal-image-lightbox").classList.remove("hidden");
+        };
+
+        // ==================== ADD QUESTION FORM ====================
+        function setAddType(type) {
+            document.getElementById("add-q-type").value = type;
+            const tMcq = document.getElementById("tab-add-mcq");
+            const tEssay = document.getElementById("tab-add-essay");
+            const fMcq = document.getElementById("add-fields-mcq");
+            const fEssay = document.getElementById("add-fields-essay");
+
+            if (type === "mcq") {
+                tMcq.className = "py-2 rounded-lg font-en font-bold text-sm transition bg-navy text-white shadow";
+                tEssay.className = "py-2 rounded-lg font-en font-bold text-sm transition text-slate-600 hover:text-navy";
+                fMcq.classList.remove("hidden");
+                fEssay.classList.add("hidden");
+            } else {
+                tEssay.className = "py-2 rounded-lg font-en font-bold text-sm transition bg-navy text-white shadow";
+                tMcq.className = "py-2 rounded-lg font-en font-bold text-sm transition text-slate-600 hover:text-navy";
+                fEssay.classList.remove("hidden");
+                fMcq.classList.add("hidden");
+            }
+        }
+
+        function toggleOptE(show) {
+            addHasOptE = show;
+            const row = document.getElementById("add-row-opt-E");
+            const btn = document.getElementById("btn-toggle-opt-e");
+            if (show) {
+                row.classList.remove("hidden");
+                btn.innerHTML = `<i class="fa-solid fa-minus text-red-500"></i> <span>إزالة الخيار (E)</span>`;
+            } else {
+                row.classList.add("hidden");
+                document.getElementById("add-opt-E").value = "";
+                if (document.getElementById("add-radio-E").checked) {
+                    document.getElementById("add-radio-A").checked = true;
+                }
+                btn.innerHTML = `<i class="fa-solid fa-plus"></i> <span>إضافة خيار خامس (E)</span>`;
+            }
+        }
+
+        function resetAddQuestionForm() {
+            document.getElementById("add-q-author-name").textContent = session ? session.name : "";
+            document.getElementById("add-q-text").value = "";
+            addQuestionImageData = "";
+            document.getElementById("add-q-image").value = "";
+            document.getElementById("add-q-image-preview").src = "";
+            document.getElementById("add-q-image-preview-box").classList.add("hidden");
+            ["A", "B", "C", "D", "E"].forEach(l => document.getElementById(`add-opt-${l}`).value = "");
+            document.getElementById("add-radio-A").checked = true;
+            document.getElementById("add-essay-answer").value = "";
+            toggleOptE(false);
+            setAddType("mcq");
+        }
+
+        document.getElementById("add-q-image").addEventListener("change", async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                addQuestionImageData = await compressQuestionImage(file, 850, 0.78);
+                document.getElementById("add-q-image-preview").src = addQuestionImageData;
+                document.getElementById("add-q-image-preview-box").classList.remove("hidden");
+                showToast("تم تجهيز صورة السؤال بنجاح.", "success");
+            } catch (err) {
+                showToast("تعذر معالجة الصورة، جرب صورة أخرى.", "error");
+            }
+        });
+
+        document.getElementById("btn-remove-add-q-image").addEventListener("click", () => {
+            addQuestionImageData = "";
+            document.getElementById("add-q-image").value = "";
+            document.getElementById("add-q-image-preview").src = "";
+            document.getElementById("add-q-image-preview-box").classList.add("hidden");
+        });
+
+        document.getElementById("btn-toggle-add-q").addEventListener("click", () => {
+            const card = document.getElementById("add-question-card");
+            if (card.classList.contains("hidden")) {
+                resetAddQuestionForm();
+                card.classList.remove("hidden");
+                card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            } else {
+                card.classList.add("hidden");
+            }
+        });
+        document.getElementById("btn-close-add-q").addEventListener("click", () => document.getElementById("add-question-card").classList.add("hidden"));
+        document.getElementById("btn-cancel-add-q").addEventListener("click", () => document.getElementById("add-question-card").classList.add("hidden"));
+        document.getElementById("tab-add-mcq").addEventListener("click", () => setAddType("mcq"));
+        document.getElementById("tab-add-essay").addEventListener("click", () => setAddType("essay"));
+        document.getElementById("btn-toggle-opt-e").addEventListener("click", () => toggleOptE(!addHasOptE));
+
+        document.getElementById("form-add-question").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const type = document.getElementById("add-q-type").value;
+            const text = document.getElementById("add-q-text").value.trim();
+            if (!text) return;
+
+            let payload = {
+                quizId: selectedQuizId,
+                type,
+                text,
+                image: addQuestionImageData || "",
+                authorUid: session.uid,
+                authorName: session.name,
+                createdAt: Date.now()
+            };
+
+            if (type === "mcq") {
+                const a = document.getElementById("add-opt-A").value.trim();
+                const b = document.getElementById("add-opt-B").value.trim();
+                const c = document.getElementById("add-opt-C").value.trim();
+                const d = document.getElementById("add-opt-D").value.trim();
+                const optE = document.getElementById("add-opt-E").value.trim();
+                if (!a || !b || !c || !d) {
+                    showToast("يرجى ملء الخيارات الأربعة (A, B, C, D) على الأقل.", "error");
+                    return;
+                }
+                const options = [a, b, c, d];
+                if (addHasOptE && optE) options.push(optE);
+                const checked = document.querySelector('input[name="add_correct_opt"]:checked');
+                let correctAnswer = checked ? checked.value : "A";
+                if (correctAnswer === "E" && options.length < 5) correctAnswer = "A";
+                payload.options = options;
+                payload.correctAnswer = correctAnswer;
+                payload.modelAnswer = "";
+            } else {
+                const ans = document.getElementById("add-essay-answer").value.trim();
+                if (!ans) {
+                    showToast("يرجى كتابة الجواب النموذجي لسؤال الـ Essay.", "error");
+                    return;
+                }
+                payload.modelAnswer = ans;
+                payload.options = [];
+                payload.correctAnswer = "";
+            }
+
+            const btn = document.getElementById("btn-submit-add-q");
+            btn.disabled = true;
+            btn.textContent = "جاري الحفظ...";
+
+            try {
+                await dbFetch("/med101/questions.json", {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+                document.getElementById("add-question-card").classList.add("hidden");
+                await fetchAllData(true);
+                showToast("تمت إضافة السؤال بنجاح! شكراً لمشاركتك.", "success");
+            } catch (err) {
+                showToast("حدث خطأ أثناء حفظ السؤال.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "حفظ السؤال";
+            }
+        });
+
+        // ==================== EDIT / DELETE QUESTION ====================
+        window._openEditQuestion = (id) => {
+            const q = allQuestions.find(item => item.id === id);
+            if (!q) return;
+            document.getElementById("edit-q-id").value = q.id;
+            document.getElementById("edit-q-type").value = q.type || "mcq";
+            document.getElementById("edit-q-text").value = q.text || "";
+
+            editQuestionImageData = q.image || "";
+            document.getElementById("edit-q-image").value = "";
+            if (editQuestionImageData) {
+                document.getElementById("edit-q-image-preview").src = editQuestionImageData;
+                document.getElementById("edit-q-image-preview-box").classList.remove("hidden");
+            } else {
+                document.getElementById("edit-q-image-preview").src = "";
+                document.getElementById("edit-q-image-preview-box").classList.add("hidden");
+            }
+
+            if (q.type === "mcq") {
+                document.getElementById("edit-fields-mcq").classList.remove("hidden");
+                document.getElementById("edit-fields-essay").classList.add("hidden");
+                const opts = q.options || [];
+                ["A", "B", "C", "D", "E"].forEach((l, i) => {
+                    document.getElementById(`edit-opt-${l}`).value = opts[i] || "";
+                });
+                const radio = document.getElementById(`edit-radio-${q.correctAnswer || "A"}`);
+                if (radio) radio.checked = true;
+            } else {
+                document.getElementById("edit-fields-mcq").classList.add("hidden");
+                document.getElementById("edit-fields-essay").classList.remove("hidden");
+                document.getElementById("edit-essay-answer").value = q.modelAnswer || "";
+            }
+            document.getElementById("modal-edit-question").classList.remove("hidden");
+        };
+
+        document.getElementById("edit-q-image").addEventListener("change", async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                editQuestionImageData = await compressQuestionImage(file, 850, 0.78);
+                document.getElementById("edit-q-image-preview").src = editQuestionImageData;
+                document.getElementById("edit-q-image-preview-box").classList.remove("hidden");
+                showToast("تم تحديث الصورة، اضغط حفظ التعديلات.", "info");
+            } catch (err) {
+                showToast("تعذر معالجة الصورة.", "error");
+            }
+        });
+
+        document.getElementById("btn-remove-edit-q-image").addEventListener("click", () => {
+            editQuestionImageData = "";
+            document.getElementById("edit-q-image").value = "";
+            document.getElementById("edit-q-image-preview").src = "";
+            document.getElementById("edit-q-image-preview-box").classList.add("hidden");
+        });
+
+        document.getElementById("form-edit-question").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const id = document.getElementById("edit-q-id").value;
+            const type = document.getElementById("edit-q-type").value;
+            const text = document.getElementById("edit-q-text").value.trim();
+            if (!id || !text) return;
+
+            let patch = { text, image: editQuestionImageData || "", updatedAt: Date.now() };
+            if (type === "mcq") {
+                const a = document.getElementById("edit-opt-A").value.trim();
+                const b = document.getElementById("edit-opt-B").value.trim();
+                const c = document.getElementById("edit-opt-C").value.trim();
+                const d = document.getElementById("edit-opt-D").value.trim();
+                const optE = document.getElementById("edit-opt-E").value.trim();
+                if (!a || !b || !c || !d) {
+                    showToast("يرجى ملء الخيارات الأربعة على الأقل.", "error");
+                    return;
+                }
+                const options = [a, b, c, d];
+                if (optE) options.push(optE);
+                const checked = document.querySelector('input[name="edit_correct_opt"]:checked');
+                let correctAnswer = checked ? checked.value : "A";
+                if (correctAnswer === "E" && options.length < 5) correctAnswer = "A";
+                patch.options = options;
+                patch.correctAnswer = correctAnswer;
+            } else {
+                const ans = document.getElementById("edit-essay-answer").value.trim();
+                if (!ans) {
+                    showToast("يرجى كتابة الجواب النموذجي.", "error");
+                    return;
+                }
+                patch.modelAnswer = ans;
+            }
+
+            try {
+                await dbFetch(`/med101/questions/${id}.json`, {
+                    method: "PATCH",
+                    body: JSON.stringify(patch)
+                });
+                closeAllModals();
+                await fetchAllData(true);
+                showToast("تم تعديل السؤال بنجاح.", "success");
+            } catch (err) {
+                showToast("تعذر حفظ التعديلات.", "error");
+            }
+        });
+
+        window._deleteQuestion = (id) => {
+            openConfirmModal(
+                "حذف السؤال",
+                "هل أنت متأكد من حذف هذا السؤال من الكوز؟",
+                async () => {
+                    try {
+                        await dbFetch(`/med101/questions/${id}.json`, { method: "DELETE" });
+                        await fetchAllData(true);
+                        showToast("تم حذف السؤال بنجاح.", "success");
+                    } catch (err) {
+                        showToast("حدث خطأ أثناء حذف السؤال.", "error");
+                    }
+                }
+            );
+        };
+
+        // ==================== ADMIN SETTINGS ====================
+        document.getElementById("btn-admin-settings").addEventListener("click", () => {
+            document.getElementById("input-telegram-handle").value = appSettings.telegram || "";
+            updateAllLogosUI();
+            document.getElementById("modal-admin-settings").classList.remove("hidden");
+        });
+
+        document.getElementById("upload-uob-logo").addEventListener("change", async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                appSettings.uobLogo = await compressImage(file, 280);
+                updateAllLogosUI();
+                showToast('تم تجهيز شعار جامعة بغداد، اضغط "حفظ الإعدادات".', "info");
+            } catch (err) {
+                showToast("تعذر معالجة الصورة.", "error");
+            }
+        });
+
+        document.getElementById("upload-com-logo").addEventListener("change", async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                appSettings.comLogo = await compressImage(file, 280);
+                updateAllLogosUI();
+                showToast('تم تجهيز شعار كلية الطب، اضغط "حفظ الإعدادات".', "info");
+            } catch (err) {
+                showToast("تعذر معالجة الصورة.", "error");
+            }
+        });
+
+        document.getElementById("btn-clear-uob-logo").addEventListener("click", () => {
+            appSettings.uobLogo = "";
+            updateAllLogosUI();
+        });
+        document.getElementById("btn-clear-com-logo").addEventListener("click", () => {
+            appSettings.comLogo = "";
+            updateAllLogosUI();
+        });
+
+        document.getElementById("btn-save-settings").addEventListener("click", async () => {
+            appSettings.telegram = document.getElementById("input-telegram-handle").value.trim();
+            const btn = document.getElementById("btn-save-settings");
+            btn.disabled = true;
+            btn.textContent = "جاري الحفظ...";
+            try {
+                await dbFetch("/med101/settings.json", {
+                    method: "PUT",
+                    body: JSON.stringify({
+                        uobLogo: appSettings.uobLogo || "",
+                        comLogo: appSettings.comLogo || "",
+                        telegram: appSettings.telegram || "",
+                        updatedAt: Date.now()
+                    })
+                });
+                closeAllModals();
+                showToast("تم حفظ الشعارات والإعدادات للجميع!", "success");
+            } catch (err) {
+                showToast("تعذر حفظ الإعدادات.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "حفظ الإعدادات";
+            }
+        });
+
+        // ==================== A4 PDF / PRINT EXPORT ====================
+        async function openPdfExport(mode) {
+            const quiz = allQuizzes.find(q => q.id === selectedQuizId);
+            if (!quiz) return;
+            const qList = allQuestions.filter(q => q.quizId === quiz.id);
+            if (qList.length === 0) {
+                showToast("لا توجد أسئلة في هذا الكوز لتصديرها بعد!", "error");
+                return;
+            }
+
+            const isSolved = mode === "solved";
+            document.getElementById("pdf-modal-heading").textContent = isSolved
+                ? "معاينة ملف الكوز — النسخة المحلولة (A4)"
+                : "معاينة ملف الكوز — نسخة بدون حل (A4)";
+
+            const uniqueContribs = [...new Set(qList.map(q => (q.authorName || "").trim()).filter(Boolean))];
+            const uobLogoHtml = renderLogoHtml(appSettings.uobLogo, DEFAULT_UOB_SVG, "w-16 h-16 object-contain");
+            const comLogoHtml = renderLogoHtml(appSettings.comLogo, DEFAULT_COM_SVG, "w-16 h-16 object-contain");
+            const letters = ["A", "B", "C", "D", "E"];
+
+            const questionsHtml = qList.map((q, idx) => {
+                let innerHtml = "";
+                if (q.type === "mcq") {
+                    innerHtml = `
+                        <div class="space-y-1.5 mt-2.5" dir="ltr">
+                            ${(q.options || []).map((optText, i) => {
+                                const letter = letters[i];
+                                const highlight = isSolved && q.correctAnswer === letter;
+                                return `
+                                    <div class="font-en flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-[13px] ${
+                                        highlight
+                                            ? "bg-[#dcfce7] border-[#16a34a] text-[#15803d] font-bold"
+                                            : "bg-white border-slate-200 text-slate-800"
+                                    }">
+                                        <div class="flex items-start gap-2">
+                                            <span class="font-bold">${letter}.</span>
+                                            <span>${escapeHtml(optText)}</span>
+                                        </div>
+                                        ${highlight ? '<span class="text-[#15803d] font-extrabold text-sm">✓</span>' : ""}
+                                    </div>
+                                `;
+                            }).join("")}
+                        </div>
+                    `;
+                } else {
+                    if (isSolved) {
+                        innerHtml = `
+                            <div class="mt-2.5 p-3 rounded-lg bg-[#dcfce7]/60 border border-[#16a34a]/50 text-left" dir="ltr">
+                                <div class="font-en text-[11px] font-extrabold text-[#15803d] uppercase mb-1">Model Answer:</div>
+                                <p class="font-en text-[13px] text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(q.modelAnswer)}</p>
+                            </div>
+                        `;
+                    } else {
+                        innerHtml = `
+                            <div class="mt-2 space-y-1">
+                                <div class="writing-line"></div>
+                                <div class="writing-line"></div>
+                                <div class="writing-line"></div>
+                                <div class="writing-line"></div>
+                            </div>
+                        `;
+                    }
+                }
+
+                return `
+                    <div class="pdf-question-card mb-5 pb-4 border-b border-slate-200/80">
+                        <div class="flex items-start gap-2.5 text-left" dir="ltr">
+                            <span class="font-en inline-flex items-center justify-center min-w-[26px] h-[26px] px-1.5 rounded-md bg-navy text-white text-xs font-bold shrink-0 mt-0.5">${idx + 1}</span>
+                            <p class="font-lora text-[14.5px] font-semibold text-slate-900 whitespace-pre-line leading-relaxed flex-1">${escapeHtml(q.text)}</p>
+                        </div>
+                        ${q.image ? `
+                            <div class="pl-8 my-2.5 flex justify-center">
+                                <img src="${q.image}" alt="Question Diagram" class="max-h-[260px] w-auto max-w-full object-contain rounded-xl border border-slate-200 p-1 bg-white">
+                            </div>
+                        ` : ""}
+                        <div class="pl-8">${innerHtml}</div>
+                    </div>
+                `;
+            }).join("");
+
+            const contribsHtml = uniqueContribs.length > 0
+                ? uniqueContribs.map(name => `
+                    <span class="inline-block px-3.5 py-1.5 rounded-full bg-white border border-gold/70 text-navy font-bold text-xs shadow-sm">
+                        <i class="fa-solid fa-star text-gold text-[10px] ml-1"></i>${escapeHtml(name)}
+                    </span>
+                `).join("")
+                : `<span class="text-xs text-slate-500">تيم الكوزات دفعة 101</span>`;
+
+            const telegramHtml = appSettings.telegram
+                ? `<span class="font-en font-bold text-navy" dir="ltr">${escapeHtml(appSettings.telegram)}</span>`
+                : "";
+
+            document.getElementById("pdf-print-area").innerHTML = `
+                <div>
+                    <!-- Academic Header -->
+                    <div class="flex items-center justify-between gap-4 pb-4 border-b-2 border-navy">
+                        <div class="w-16 h-16 flex items-center justify-center shrink-0">${uobLogoHtml}</div>
+                        <div class="text-center flex-1">
+                            <h1 class="font-amiri text-2xl sm:text-3xl font-bold text-navy leading-tight">جامعة بغداد — كلية الطب</h1>
+                            <p class="font-lora text-xs font-semibold text-slate-500 tracking-wide mt-0.5">University of Baghdad — College of Medicine</p>
+                            <span class="font-amiri inline-block mt-2 px-4 py-0.5 rounded-full bg-amber-50 border border-gold text-navy font-bold text-sm">
+                                تيم الكوزات — دفعة 101
+                            </span>
+                        </div>
+                        <div class="w-16 h-16 flex items-center justify-center shrink-0">${comLogoHtml}</div>
+                    </div>
+
+                    <!-- Colored Academic Banner -->
+                    <div class="my-5 rounded-2xl bg-navy text-white p-4 border-r-4 border-gold flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="font-en px-2.5 py-0.5 rounded bg-gold text-navy-dark font-extrabold text-xs tracking-wider">${escapeHtml(quiz.subject)}</span>
+                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded ${isSolved ? "bg-emerald-600 text-white" : "bg-white/20 text-white"}">
+                                    ${isSolved ? "النسخة المحلولة" : "نسخة بدون حل"}
+                                </span>
+                            </div>
+                            <h2 class="font-lora text-lg font-bold">${escapeHtml(quiz.name)}</h2>
+                            <p class="text-xs text-slate-200 mt-0.5">المحاضرة: <span class="font-en">${escapeHtml(quiz.lectureName)}</span></p>
+                        </div>
+                        <div class="text-left text-xs text-gold-light font-semibold">
+                            <div>عدد الأسئلة: ${qList.length}</div>
+                        </div>
+                    </div>
+
+                    <!-- Mixed Questions (No Individual Student Names) -->
+                    <div class="mt-6">${questionsHtml}</div>
+                </div>
+
+                <!-- End of Document: Thank You Card & Footer -->
+                <div class="mt-6">
+                    <div class="pdf-thanks-card rounded-2xl bg-gradient-to-l from-amber-50 to-slate-50 border-2 border-gold p-5 text-center mb-5">
+                        <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-navy text-gold-light mb-2">
+                            <i class="fa-solid fa-award text-lg"></i>
+                        </div>
+                        <h3 class="font-amiri text-xl sm:text-2xl font-bold text-navy mb-3">مع الشكر لتيم الكوزات العظماء</h3>
+                        <div class="flex flex-wrap items-center justify-center gap-2">${contribsHtml}</div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 font-semibold">
+                        <span>كلية الطب - جامعة بغداد | تيم الكوزات دفعة 101</span>
+                        ${telegramHtml}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById("modal-pdf-preview").classList.remove("hidden");
+            await document.fonts.ready;
+            const pdfImgs = Array.from(document.querySelectorAll("#pdf-print-area img"));
+            await Promise.all(pdfImgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
+            setTimeout(() => window.print(), 250);
+        }
+
+        document.getElementById("btn-export-solved").addEventListener("click", () => openPdfExport("solved"));
+        document.getElementById("btn-export-unsolved").addEventListener("click", () => openPdfExport("unsolved"));
+        document.getElementById("btn-trigger-print").addEventListener("click", async () => {
+            await document.fonts.ready;
+            window.print();
+        });
+
+        // ==================== MODAL HELPERS ====================
+        function closeAllModals() {
+            ["modal-create-quiz", "modal-edit-question", "modal-admin-settings", "modal-confirm", "modal-image-lightbox", "modal-pdf-preview"]
+                .forEach(id => document.getElementById(id).classList.add("hidden"));
+        }
+
+        document.querySelectorAll(".close-modal").forEach(btn => btn.addEventListener("click", closeAllModals));
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById("confirm-title").textContent = title;
+            document.getElementById("confirm-message").textContent = message;
+            pendingConfirmAction = onConfirm;
+            document.getElementById("modal-confirm").classList.remove("hidden");
+        }
+
+        document.getElementById("btn-confirm-cancel").addEventListener("click", () => {
+            pendingConfirmAction = null;
+            document.getElementById("modal-confirm").classList.add("hidden");
+        });
+
+        document.getElementById("btn-confirm-ok").addEventListener("click", async () => {
+            const action = pendingConfirmAction;
+            pendingConfirmAction = null;
+            document.getElementById("modal-confirm").classList.add("hidden");
+            if (action) await action();
+        });
+
+        // Boot App
+        window.addEventListener("DOMContentLoaded", initApp);
+    </script>
+</body>
+</html>
